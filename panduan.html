@@ -319,7 +319,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       <figure class="gbr"><a href="img/panduan/tetapan-sekolah.webp" target="_blank"><img src="img/panduan/tetapan-sekolah.webp" alt="Halaman Tetapan Sekolah dengan kad Logo Sekolah ditanda" loading="lazy" width="1600" height="1058"></a></figure></div></li>
     <li><div><b class="t">Beri akses kepada warga sekolah</b><span class="d">Di <b>Tetapan › Pengguna</b>, hidupkan <b>Akses terbuka</b> (1) supaya semua akaun sekolah boleh masuk sebagai GURU, atau guna menu <b>⋯</b> (2) › <b>Beri akses GURU kepada semua guru</b>. Tambah PK bersama bidang masing-masing, kemudian kongsi URL web app kepada guru.</span>
       <figure class="gbr"><a href="img/panduan/tetapan-pengguna.webp" target="_blank"><img src="img/panduan/tetapan-pengguna.webp" alt="Halaman Tetapan Pengguna dengan suis Akses terbuka dan menu tiga titik ditanda" loading="lazy" width="1600" height="1058"></a></figure></div></li>
-    <li><div><b class="t">Hidupkan kemas kini automatik</b><span class="d">Buka <a href="https://script.google.com/home/usersettings" target="_blank" rel="noopener">script.google.com/home/usersettings</a> dengan akaun pemilik salinan dan tukar <b>Google Apps Script API</b> kepada <b>On</b> (1). Setiap hari sistem menyemak versi terkini dan mengemas kini dirinya sendiri. Jika tidak dihidupkan, ADMIN akan nampak banner bersama langkah kemas kini manual.</span>
+    <li><div><b class="t">Hidupkan kemas kini automatik</b><span class="d">Buka <a href="https://script.google.com/home/usersettings" target="_blank" rel="noopener">script.google.com/home/usersettings</a> dengan akaun pemilik salinan dan tukar <b>Google Apps Script API</b> kepada <b>On</b> (1). Setiap hari sistem menyemak versi terkini dan mengemas kini dirinya sendiri. Jika tidak dihidupkan, ADMIN akan nampak banner bersama langkah kemas kini manual. Lihat <a href="#kemas-kini">Kemas kini ke versi baharu</a>.</span>
       <figure class="gbr"><a href="img/panduan/api.webp" target="_blank"><img src="img/panduan/api.webp" alt="Tetapan Apps Script dengan suis Google Apps Script API pada kedudukan On ditanda" loading="lazy" width="1600" height="746"></a></figure></div></li>
   </ol>
   <p class="muted" style="font-size:14px">Gambar skrin Google ialah ilustrasi ringkas. Paparan sebenar mungkin sedikit berbeza mengikut versi Google. Klik gambar untuk melihat saiz penuh.</p>
@@ -478,6 +478,26 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     <li><div><b class="t">Salin lantikan</b><span class="d">Jawatankuasa › <b>Lagi</b> › <b>Salin lantikan dari tahun lepas</b>. Pratonton menunjukkan bilangan yang akan disalin dan jawatan yang perlu diisi semula. Guru yang bertukar keluar tidak disalin.</span></div></li>
     <li><div><b class="t">Laraskan dan keluarkan surat</b><span class="d">Semak Analisis, laraskan agihan dan bawa ke mesyuarat. Selepas dipersetujui, jana dan hantar surat.</span></div></li>
   </ol>
+
+  <h3 id="kemas-kini">Kemas kini ke versi baharu</h3>
+  <p>Semua kod sistem berada dalam library <b>CoreLib</b>. Mengemas kini bermaksud menukar versi CoreLib yang digunakan oleh salinan anda. Data dalam Sheet tidak disentuh dan URL sistem kekal sama.</p>
+  <p>ADMIN akan nampak banner <b>"Versi baharu sistem tersedia"</b> di bahagian atas sistem, berserta nombor versi terkini dan versi salinan anda.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Cara</th><th>Bila digunakan</th><th>Langkah</th></tr></thead>
+    <tbody>
+      <tr><td><b>Automatik</b> (disyorkan)</td><td>Google Apps Script API dihidupkan</td><td>Tiada. Sistem menyemak versi setiap hari sekitar pukul 3 pagi dan mengemas kini dirinya sendiri.</td></tr>
+      <tr><td><b>Sekarang juga</b></td><td>API sudah dihidupkan, tetapi tidak mahu menunggu esok</td><td>Buka Sheet › menu <b>Sistem Agihan Tugas › Kemas kini sistem sekarang</b>.</td></tr>
+      <tr><td><b>Manual</b></td><td>API tidak dihidupkan, atau menu di atas tiada dalam Sheet</td><td>Ikut langkah di bawah. Kira-kira 1 minit.</td></tr>
+    </tbody>
+  </table></div>
+  <ol class="langkah">
+    <li><div><b class="t">Buka Apps Script</b><span class="d">Dalam Sheet salinan sistem, klik <b>Extensions › Apps Script</b>.</span></div></li>
+    <li><div><b class="t">Tukar versi CoreLib</b><span class="d">Di panel kiri, bawah <b>Libraries</b>, klik <b>CoreLib</b>. Pada <b>Version</b>, pilih nombor paling besar, iaitu versi yang disebut dalam banner. Klik <b>Save</b>.</span></div></li>
+    <li><div><b class="t">Terbitkan semula</b><span class="d">Klik <b>Deploy › Manage deployments</b>, klik ikon pensil ✏️, pilih <b>Version: New version</b>, kemudian klik <b>Deploy</b>. Jangan pilih <em>New deployment</em>, supaya URL tidak berubah.</span></div></li>
+    <li><div><b class="t">Semak</b><span class="d">Muat semula sistem. Banner versi baharu tidak lagi muncul.</span></div></li>
+  </ol>
+  <div class="nota"><p><b>Salinan lama yang tiada menu "Kemas kini sistem sekarang"</b> tidak boleh dikemas kini secara automatik, walaupun API dihidupkan. Kemas kini secara manual, atau buat salinan baharu dengan kod sekolah yang sama untuk mendapat kemas kini automatik. Lihat <a href="#salinan-baharu">salinan baharu</a>; data perlu disalin semula.</p></div>
+  <div class="nota amaran"><p>Jika Google meminta kebenaran semula selepas kemas kini, tandakan <b>Select all</b> sebelum Continue, sama seperti semasa pemasangan.</p></div>
 
   <h3 id="guna-peranan">Untuk PK dan guru</h3>
   <div class="kad-grid">
