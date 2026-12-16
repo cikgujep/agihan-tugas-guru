@@ -703,7 +703,17 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     <details><summary>Nama atau kod sekolah dalam sistem salah?</summary><p>Nama dan kod sekolah diambil daripada pendaftaran dan tidak boleh diubah di Tetapan. Balas emel pendaftaran untuk membetulkannya; sistem anda dikemas kini sendiri dalam masa kira-kira 20 minit.</p></details>
     <details id="salinan-baharu"><summary>Boleh buat salinan baharu dengan kod sekolah yang sama?</summary><p>Boleh, tanpa perlu menghubungi pembangun. Buat salinan, deploy sebagai web app, dan masukkan kod sekolah yang sama di skrin Aktifkan Sistem. Lesen dipindahkan ke salinan baharu secara automatik. Salinan lama tidak lagi sah dalam masa kira-kira 20 minit, dan akan meminta kod sekolah semula jika dibuka. Pemilik yang berdaftar menerima emel makluman setiap kali lesen dipindahkan. Data tidak dipindahkan, jadi salin data yang perlu dari Sheet lama.</p></details>
     <details><summary>Skrin "Aktifkan Sistem" memaparkan ralat?</summary><p><b>Tidak berdaftar</b>: semak ejaan kod atau daftar dahulu. <b>Tidak dapat dihubungi</b>: pastikan salinan dibuat daripada pautan terkini dalam emel.</p></details>
-    <details><summary>Ralat "You do not have permission to call UrlFetchApp.fetch" semasa aktivasi?</summary><p>Kebenaran "sambung ke perkhidmatan luar" tidak ditanda semasa Authorize. Buka <b>Extensions › Apps Script</b>, pilih fungsi <code>pasang</code>, klik <b>Run</b> dan tandakan <b>semua kotak (Select all)</b> sebelum Continue. Jika skrin kebenaran tidak muncul, buang akses projek itu di myaccount.google.com/permissions, kemudian ulang.</p></details>
+    <details id="kebenaran"><summary>Skrin aktivasi kata "Kebenaran Google belum lengkap" atau "belum diberi kebenaran untuk menghubungi Pusat Lesen"?</summary>
+      <p>Semasa Authorize, Google memaparkan setiap kebenaran sebagai kotak semak berasingan, dan kotak itu <b>tidak ditanda secara automatik</b>. Jika anda terus klik Continue, kebenaran "Connect to an external service" tidak diberi, dan sistem tidak dapat menyemak kod sekolah.</p>
+      <ol>
+        <li>Buka Sheet sistem sekolah anda.</li>
+        <li>Klik menu <b>Sistem Agihan Tugas › Pasang / semak pangkalan data</b>.</li>
+        <li>Pada skrin Google, tandakan <b>Select all</b> (1), kemudian klik <b>Continue</b> (2).</li>
+        <li>Muat semula halaman sistem dan masukkan kod sekolah.</li>
+      </ol>
+      <figure class="gbr sederhana"><a href="img/panduan/izin.webp" target="_blank"><img src="img/panduan/izin.webp" alt="Skrin kebenaran Google dengan kotak Select all dan butang Continue ditanda" loading="lazy" width="1600" height="1054"></a></figure>
+      <p>Jika menu itu memaklumkan kebenaran masih belum lengkap, atau skrin kebenaran tidak muncul, buka <b>myaccount.google.com/permissions</b>, buang akses projek sistem ini, kemudian ulang langkah 2.</p>
+    </details>
     <details><summary>Boleh guna akaun Google selain DELIMa?</summary><p>Boleh. Sistem berfungsi dengan mana-mana akaun Google Workspace sekolah. Pastikan guru menggunakan akaun domain yang sama dengan pemilik salinan supaya sistem dapat mengenal mereka.</p></details>
   </div>
 </section>
