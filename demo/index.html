@@ -1803,13 +1803,22 @@ window.addEventListener('load', mula);
  */
 function kunciUnit(butiran) {
   const b = String(butiran || '').trim();
-  const m = b.match(/^(?:TINGKATAN|TING\.?|T)\s*(\d+)\b/i) || b.match(/^(\d+)\s+\S/);
-  return m ? 'Tingkatan ' + Number(m[1]) : b;
+  const m = b.match(/^(?:TINGKATAN|TING\.?|TAHUN|THN\.?|T)\s*(\d+)\b/i) || b.match(/^(\d+)\s+\S/);
+  return m ? labelKelasUnit() + ' ' + Number(m[1]) : b;
 }
+/** Sekolah rendah guna "Tahun", menengah "Tingkatan". Tetapan JENIS_SEKOLAH; jika kosong, teka daripada kod sekolah
+ *  (huruf kedua B, C atau D = sekolah rendah, cth. JBA1234 SK, JCA SJKC, JDA SJKT). */
+function jenisSekolah() {
+  const j = String((S.setup || {}).JENIS_SEKOLAH || '').toUpperCase();
+  if (j === 'RENDAH' || j === 'MENENGAH') return j;
+  return /^[A-Z][BCD]/i.test(String((S.setup || {}).KOD_SEKOLAH || '').trim()) ? 'RENDAH' : 'MENENGAH';
+}
+function jenisSekolahAuto() { return /^[A-Z][BCD]/i.test(String((S.setup || {}).KOD_SEKOLAH || '').trim()) ? 'RENDAH' : 'MENENGAH'; }
+function labelKelasUnit() { return jenisSekolah() === 'RENDAH' ? 'Tahun' : 'Tingkatan'; }
 /** Papar butiran di bawah tajuk unit hanya jika ia menambah maklumat (cth. nama kelas). */
 function butiranLebih(butiran) {
   const b = String(butiran || '').trim();
-  return b && b.toLowerCase() !== kunciUnit(b).toLowerCase() && !/^(?:TINGKATAN|TING\.?|T)\s*\d+$/i.test(b) ? b : '';
+  return b && b.toLowerCase() !== kunciUnit(b).toLowerCase() && !/^(?:TINGKATAN|TING\.?|TAHUN|THN\.?|T)\s*\d+$/i.test(b) ? b : '';
 }
 /**
  * Kedudukan butiran yang bermula dengan nama jawatan (cth. "Setiausaha PBD", "Penolong Setiausaha SPM"):
@@ -3526,6 +3535,9 @@ function lukisTetapan() {
       kad('Maklumat Sekolah', '<div class="grid g-2">' +
         medanTeks('NAMA_SEKOLAH', 'Nama Sekolah', { span: 2, kunci: !!S.setup.KOD_LESEN, bantuan: S.setup.KOD_LESEN ? 'Ikut pendaftaran kod sekolah. Hubungi pembangun sistem untuk membetulkan.' : '' }) +
         medanTeks('KOD_SEKOLAH', 'Kod Sekolah', { kunci: !!S.setup.KOD_LESEN, bantuan: S.setup.KOD_LESEN ? 'Ikut pendaftaran. Digunakan dalam nombor rujukan {KOD}' : 'Digunakan dalam nombor rujukan {KOD}' }) +
+        '<div class="medan"><label for="st_JENIS_SEKOLAH">Jenis Sekolah</label><select id="st_JENIS_SEKOLAH" data-kunci="JENIS_SEKOLAH" class="input">' +
+          pilihan([['', 'Automatik (ikut kod sekolah: ' + (jenisSekolahAuto() === 'RENDAH' ? 'Rendah' : 'Menengah') + ')'], ['MENENGAH', 'Sekolah menengah (Tingkatan)'], ['RENDAH', 'Sekolah rendah (Tahun)']], S.setup.JENIS_SEKOLAH || '') +
+          '</select><span class="bantuan">Menentukan label kumpulan kelas dalam jawatankuasa, cth. "Tahun 2" atau "Tingkatan 2".</span></div>' +
         medanTeks('NO_TELEFON', 'No. Telefon') + medanTeks('ALAMAT_1', 'Alamat (baris 1)', { span: 2 }) + medanTeks('ALAMAT_2', 'Alamat (baris 2)') + medanTeks('ALAMAT_3', 'Alamat (baris 3)') +
         medanTeks('POSKOD', 'Poskod') + medanTeks('BANDAR', 'Bandar') + medanTeks('NEGERI', 'Negeri') + medanTeks('EMEL_SEKOLAH', 'Emel Sekolah', { jenis: 'email' }) + '</div>') +
       kad('Penandatangan Surat', '<div class="grid g-2">' + medanTeks('NAMA_PENGETUA', 'Nama Pengetua') + medanTeks('JAWATAN_PENANDATANGAN', 'Jawatan Penandatangan') + '</div>' +
