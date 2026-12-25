@@ -1916,7 +1916,7 @@ function pilihJK(id) {
   A.slot = binaSlot(id);
   A.asal = {};
   A.data.lantikan.filter(l => l.id_jk === id).forEach(l => {
-    A.asal[l.id_lantikan] = l.id_guru + '|' + l.id_jawatan + '|' + l.tarikh_kuat_kuasa + '|' + l.tarikh_tamat + '|' + (l.butiran || '');
+    A.asal[l.id_lantikan] = l.id_guru + '|' + l.id_jawatan + '|' + l.tarikh_kuat_kuasa + '|' + l.tarikh_tamat + '|' + (l.butiran || '') + '|' + (l.kumpulan || '');
   });
   A.amaranSlot = {};
   A.diakui = {};
@@ -1929,7 +1929,7 @@ function binaSlot(idJk) {
   const L = A.data.lantikan.filter(l => l.id_jk === idJk);
   const slot = [];
   const buat = (l, idJaw) => ({ kunci: ++uidSlot, id_lantikan: l ? l.id_lantikan : '', id_jawatan: idJaw, id_guru: l ? l.id_guru : '',
-    tarikh_kuat_kuasa: l ? l.tarikh_kuat_kuasa : '', tarikh_tamat: l ? l.tarikh_tamat : '', butiran: l ? (l.butiran || '') : '' });
+    tarikh_kuat_kuasa: l ? l.tarikh_kuat_kuasa : '', tarikh_tamat: l ? l.tarikh_tamat : '', butiran: l ? (l.butiran || '') : '', kumpulan: l ? (l.kumpulan || '') : '' });
   // Slot kosong hanya untuk jawatan wajib; JK tanpa lantikan juga diberi slot asas. Jawatan lain melalui "Tambah Posisi".
   const asas = L.length ? [] : ['PENGERUSI', 'SETIAUSAHA', 'AJK'];
   const dikenal = {};
@@ -1959,7 +1959,7 @@ function perubahanAgihan() {
   A.slot.forEach(s => {
     if (s.id_lantikan && A.asal[s.id_lantikan] !== undefined) {
       ada[s.id_lantikan] = 1;
-      if (A.asal[s.id_lantikan] !== s.id_guru + '|' + s.id_jawatan + '|' + s.tarikh_kuat_kuasa + '|' + s.tarikh_tamat + '|' + String(s.butiran || '').trim()) n++;
+      if (A.asal[s.id_lantikan] !== s.id_guru + '|' + s.id_jawatan + '|' + s.tarikh_kuat_kuasa + '|' + s.tarikh_tamat + '|' + String(s.butiran || '').trim() + '|' + (s.id_guru ? s.kumpulan || '' : '')) n++;
     } else if (slotDisimpan(s)) n++;
   });
   Object.keys(A.asal).forEach(id => { if (!ada[id]) n++; });
@@ -2065,7 +2065,7 @@ function lukisPosisi() {
     const skor = skorJawatan(s.id_jawatan, jk);
     h += '<div class="item-posisi' + (wajibKosongIni ? ' kosong-wajib' : '') + (A.slotAktif === s.kunci ? ' sasaran' : '') + '" data-slot="' + s.kunci + '">' +
       '<div class="posisi-nama"><div class="tebal' + (wajibKosongIni ? ' merah' : '') + '">' + esc(jaw.nama) + (jaw.wajib_setiap_jk === 'Y' ? ' <span class="cip ambar">Wajib</span>' : '') + '</div>' +
-      '<div class="sangat-kecil muted">Skor ' + jaw.skor + (s.id_guru && !s.butiran && !A.butirBuka[s.kunci] ? ' · <button class="btn hantu sm" style="height:22px;padding:0 6px" data-butirbuka="' + s.kunci + '">+ butiran</button>' : '') + (jaw.tahap_gred_min_cadangan !== '' && jaw.tahap_gred_min_cadangan !== undefined ? ' | Gred min ' + esc(labelGredMin(jaw.tahap_gred_min_cadangan)) : '') + '</div></div>' +
+      '<div class="sangat-kecil muted">' + (s.id_guru && s.kumpulan ? '<span class="cip biru" style="padding:0 4px 0 8px" data-tip="Dalam senarai cetakan, ditulis sebagai nama kumpulan ini">' + ikon('groups', 'sm') + esc(s.kumpulan) + '<button class="btn-ikon" style="width:18px;height:18px" data-nyahkumpulan="' + s.kunci + '" aria-label="Buang label kumpulan">' + ikon('close', 'sm') + '</button></span> ' : '') + 'Skor ' + jaw.skor + (s.id_guru && !s.butiran && !A.butirBuka[s.kunci] ? ' · <button class="btn hantu sm" style="height:22px;padding:0 6px" data-butirbuka="' + s.kunci + '">+ butiran</button>' : '') + (jaw.tahap_gred_min_cadangan !== '' && jaw.tahap_gred_min_cadangan !== undefined ? ' | Gred min ' + esc(labelGredMin(jaw.tahap_gred_min_cadangan)) : '') + '</div></div>' +
       '<div class="slot' + (g ? ' diisi' : '') + '" data-pilih="' + s.kunci + '" tabindex="0" role="button" aria-label="Pilih guru untuk ' + esc(jaw.nama) + '">' +
       (g ? '<div class="avatar kecil">' + esc(inisial(g.nama)) + '</div><div style="min-width:0"><div class="nm kecil tebal">' + esc(g.nama) + '</div>' +
         '<div class="sangat-kecil muted">' + (g.kod_gred ? esc(g.kod_gred) + ' · ' : '') + 'Beban ' + dua(kiraIndeksKlien(g, tEfektif(g.id_guru))) + '</div></div>'
@@ -2086,6 +2086,11 @@ function lukisPosisi() {
   $('#tablePosisi').innerHTML = h;
 
   $('#tarikhLalai').onchange = ev => { A.tarikhLalai = ev.target.value || (S.tahun + '-01-01'); };
+  $$('#tablePosisi [data-nyahkumpulan]').forEach(b => b.onclick = ev => {
+    ev.stopPropagation();
+    A.slot.find(x => x.kunci === Number(b.dataset.nyahkumpulan)).kumpulan = '';
+    lukisAgihan();
+  });
   $$('#tablePosisi [data-butirbuka]').forEach(b => b.onclick = ev => {
     ev.stopPropagation();
     A.butirBuka[b.dataset.butirbuka] = true;
@@ -2117,6 +2122,7 @@ function lukisPosisi() {
     const s = A.slot.find(x => x.kunci === k);
     if (s.id_guru) {
       s.id_guru = '';
+      s.kumpulan = '';
       delete A.amaranSlot[k];
     } else if (A.slot.filter(x => x.id_jawatan === s.id_jawatan).length > 1 || !(S.rujukan.jawatan || []).some(j => j.id_jawatan === s.id_jawatan && j.wajib_setiap_jk === 'Y')) {
       A.slot = A.slot.filter(x => x.kunci !== k);
@@ -2226,11 +2232,14 @@ function lantikCalon(idGuru) {
  * Tambah ramai guru sekali gus ke JK ini. Sumber: tag guru, pemegang jawatan di mana-mana JK, ahli JK lain, atau pilih sendiri.
  * Setiap guru mendapat lantikan (dan skor) sendiri. Lantikan dibuat sekali sahaja; tidak dikemas kini sendiri jika kumpulan berubah.
  */
-const KM = { sumber: 'tag', tag: 'KETUA_PANITIA', jawatan: '', jk: '', jawatanJK: '', sasaran: 'AJK', butiran: '', cari: '', pilih: {} };
+const KM = { sumber: 'tag', tag: 'KETUA_PANITIA', jawatan: '', jk: '', jawatanJK: '', kumpulan: '', sasaran: 'AJK', butiran: '', label: '', cari: '', pilih: {} };
 
 function modalKumpulan() {
   const jk = A.jkMap[A.idJk];
-  KM.pilih = {}; KM.cari = ''; KM.butiran = '';
+  KM.pilih = {}; KM.cari = ''; KM.butiran = ''; KM.label = '';
+  const senaraiKP = () => A.data.kumpulan || [];
+  if (KM.sumber === 'simpan' && !senaraiKP().length) KM.sumber = 'tag';
+  if (!senaraiKP().some(k => k.id_kumpulan === KM.kumpulan)) KM.kumpulan = (senaraiKP()[0] || {}).id_kumpulan || '';
   if (!KM.jawatan) KM.jawatan = ((S.rujukan.jawatan || [])[0] || {}).id_jawatan || '';
   const jawPilihan = (S.rujukan.jawatan || []).map(j => [j.id_jawatan, j.nama]);
   const jkLain = A.data.jk.filter(j => j.id_jk !== A.idJk).slice().sort(bandingJK);
@@ -2239,11 +2248,13 @@ function modalKumpulan() {
     tajuk: 'Tambah kumpulan ke ' + jk.nama, saiz: 'lebar', tanpaFokus: true,
     badan: '<div class="tindan">' +
       '<div class="medan"><span class="label-medan">Ambil guru daripada</span><div class="seg" id="kmSumber">' +
-      [['tag', 'Tag guru'], ['jawatan', 'Pemegang jawatan'], ['jk', 'Ahli JK lain'], ['sendiri', 'Pilih sendiri']].map(x =>
+      [['simpan', 'Kumpulan tersimpan'], ['tag', 'Tag guru'], ['jawatan', 'Pemegang jawatan'], ['jk', 'Ahli JK lain'], ['sendiri', 'Pilih sendiri']].map(x =>
         '<button data-sumber="' + x[0] + '" class="' + (KM.sumber === x[0] ? 'aktif' : '') + '">' + x[1] + '</button>').join('') + '</div></div>' +
       '<div id="kmPenapis"></div>' +
       '<div class="grid g-2"><div class="medan"><label for="kmSasaran">Lantik sebagai</label><select id="kmSasaran" class="input">' + pilihan(jawPilihan, KM.sasaran) + '</select></div>' +
       '<div class="medan"><label for="kmButiran">Butiran (pilihan)</label><input id="kmButiran" class="input" maxlength="150" placeholder="Sama untuk semua guru yang ditambah"></div></div>' +
+      '<div class="medan"><label for="kmLabel">Nama kumpulan dalam cetakan (pilihan)</label><input id="kmLabel" class="input" maxlength="100" placeholder="cth: Ketua-Ketua Panitia">' +
+      '<span class="bantuan">Jika diisi, senarai jawatankuasa (Word) menulis satu baris nama kumpulan ini sahaja, bukan nama setiap guru. Skor tetap dikira untuk setiap guru.</span></div>' +
       '<div id="kmSenarai"></div></div>',
     kaki: '<span class="kecil muted flex-1" id="kmRingkas"></span><button class="btn" data-tutup>Batal</button><button class="btn utama" id="kmTambah">' + ikon('group_add', 'sm') + 'Tambah</button>'
   });
@@ -2251,6 +2262,7 @@ function modalKumpulan() {
   const ada = (g, t) => String(g.tag || '').split(',').map(x => x.trim()).indexOf(t) !== -1;
   const calonID = () => {
     const aktif = A.data.guru.filter(g => g.status === 'AKTIF');
+    if (KM.sumber === 'simpan') { const k = senaraiKP().find(x => x.id_kumpulan === KM.kumpulan); return k ? aktif.filter(g => k.ahli.indexOf(g.id_guru) !== -1).map(g => g.id_guru) : []; }
     if (KM.sumber === 'tag') return aktif.filter(g => ada(g, KM.tag)).map(g => g.id_guru);
     if (KM.sumber === 'sendiri') return aktif.map(g => g.id_guru);
     const set = {};
@@ -2266,14 +2278,19 @@ function modalKumpulan() {
 
   const lukisPenapis = () => {
     const el = m.querySelector('#kmPenapis');
-    if (KM.sumber === 'tag') el.innerHTML = '<div class="medan"><label for="kmTag">Tag</label><select id="kmTag" class="input">' + pilihan(SENARAI_TAG.map(t => [t, labelTag(t)]), KM.tag) + '</select></div>';
+    if (KM.sumber === 'simpan') el.innerHTML = '<div class="medan"><label for="kmKumpulan">Kumpulan</label><div class="baris"><select id="kmKumpulan" class="input flex-1">' +
+      (senaraiKP().length ? pilihan(senaraiKP().map(k => [k.id_kumpulan, k.nama + ' (' + k.ahli.length + ')']), KM.kumpulan) : '<option value="">Belum ada kumpulan</option>') + '</select>' +
+      '<button class="btn" id="kmUrus">' + ikon('edit', 'sm') + 'Urus kumpulan</button></div></div>';
+    else if (KM.sumber === 'tag') el.innerHTML = '<div class="medan"><label for="kmTag">Tag</label><select id="kmTag" class="input">' + pilihan(SENARAI_TAG.map(t => [t, labelTag(t)]), KM.tag) + '</select></div>';
     else if (KM.sumber === 'jawatan') el.innerHTML = '<div class="medan"><label for="kmJawatan">Semua guru yang memegang jawatan</label><select id="kmJawatan" class="input">' + pilihan(jawPilihan, KM.jawatan) + '</select>' +
       '<span class="bantuan">Dalam mana-mana jawatankuasa, tahun ' + S.tahun + '.</span></div>';
     else if (KM.sumber === 'jk') el.innerHTML = '<div class="grid g-2"><div class="medan"><label for="kmJK">Jawatankuasa</label><select id="kmJK" class="input">' + pilihan(jkLain.map(j => [j.id_jk, j.nama]), KM.jk) + '</select></div>' +
       '<div class="medan"><label for="kmJawatanJK">Jawatan dalam JK itu</label><select id="kmJawatanJK" class="input">' + pilihan(jawPilihan, KM.jawatanJK, 'Semua ahli') + '</select></div></div>';
     else el.innerHTML = '<div class="carian"><span class="ms sm">search</span><input class="input sm" id="kmCari" placeholder="Cari nama guru..."></div>';
     const ubah = (sel, k) => { const x = m.querySelector(sel); if (x) x.onchange = () => { KM[k] = x.value; mulaSemula(); }; };
-    ubah('#kmTag', 'tag'); ubah('#kmJawatan', 'jawatan'); ubah('#kmJK', 'jk'); ubah('#kmJawatanJK', 'jawatanJK');
+    ubah('#kmTag', 'tag'); ubah('#kmKumpulan', 'kumpulan');
+    const u = m.querySelector('#kmUrus');
+    if (u) u.onclick = () => modalUrusKumpulan(A.data.guru, senarai => { A.data.kumpulan = senarai; if (!senarai.some(k => k.id_kumpulan === KM.kumpulan)) KM.kumpulan = (senarai[0] || {}).id_kumpulan || ''; mulaSemula(); }); ubah('#kmJawatan', 'jawatan'); ubah('#kmJK', 'jk'); ubah('#kmJawatanJK', 'jawatanJK');
     const c = m.querySelector('#kmCari');
     if (c) c.addEventListener('input', debounce(() => { KM.cari = c.value; lukisSenarai(); }, 200));
   };
@@ -2285,7 +2302,7 @@ function modalKumpulan() {
       .sort((a, b) => A.guruMap[a].nama.localeCompare(A.guruMap[b].nama));
     const el = m.querySelector('#kmSenarai');
     if (!ids.length) {
-      el.innerHTML = kosong('group_off', 'Tiada guru', KM.sumber === 'tag' ? 'Tiada guru aktif dengan tag ini.' : KM.sumber === 'sendiri' ? 'Ubah carian.' : 'Tiada guru aktif memegang jawatan ini.');
+      el.innerHTML = KM.sumber === 'simpan' && !senaraiKP().length ? kosong('groups', 'Belum ada kumpulan tersimpan', 'Klik "Urus kumpulan" untuk cipta kumpulan seperti Ketua-Ketua Panitia.') : kosong('group_off', 'Tiada guru', KM.sumber === 'tag' ? 'Tiada guru aktif dengan tag ini.' : KM.sumber === 'sendiri' ? 'Ubah carian.' : 'Tiada guru aktif memegang jawatan ini.');
     } else {
       el.innerHTML = '<div class="baris antara mb-8"><span class="kecil muted">' + ids.length + ' guru · +' + satu(skor) + ' mata setiap seorang</span>' +
         '<label class="baris kecil" style="gap:6px"><input type="checkbox" class="kotak" id="kmSemua"> Tanda semua</label></div>' +
@@ -2317,6 +2334,11 @@ function modalKumpulan() {
   // Sumber selain "Pilih sendiri": semua calon ditanda dahulu, pentadbir boleh nyahtanda
   const mulaSemula = () => {
     KM.pilih = {};
+    if (KM.sumber === 'simpan') {
+      const k = senaraiKP().find(x => x.id_kumpulan === KM.kumpulan);
+      const lbl = m.querySelector('#kmLabel');
+      if (k && lbl && (!lbl.value || lbl.dataset.auto === '1')) { lbl.value = k.nama; lbl.dataset.auto = '1'; KM.label = k.nama; }
+    }
     if (KM.sumber !== 'sendiri') calonID().forEach(id => { KM.pilih[id] = true; });
     lukisPenapis();
     lukisSenarai();
@@ -2328,6 +2350,7 @@ function modalKumpulan() {
     mulaSemula();
   });
   m.querySelector('#kmSasaran').onchange = ev => { KM.sasaran = ev.target.value; lukisSenarai(); };
+  m.querySelector('#kmLabel').addEventListener('input', ev => { KM.label = ev.target.value; ev.target.dataset.auto = ''; });
   m.querySelector('#kmButiran').addEventListener('input', debounce(ev => { KM.butiran = ev.target.value; lukisSenarai(); }, 250));
   m.querySelector('#kmTambah').onclick = () => {
     const ids = dipilih();
@@ -2343,6 +2366,7 @@ function modalKumpulan() {
       }
       s.id_guru = id;
       s.butiran = KM.butiran.trim();
+      s.kumpulan = KM.label.trim();
       if (!s.tarikh_kuat_kuasa) s.tarikh_kuat_kuasa = A.tarikhLalai;
       // Amaran dipaparkan dalam senarai; menanda guru dikira sebagai pengakuan
       const am = amaranCalon(A.guruMap[id], s);
@@ -2353,6 +2377,79 @@ function modalKumpulan() {
     lukisAgihan();
   };
   mulaSemula();
+}
+
+/**
+ * Urus kumpulan guru tersimpan (cipta, ubah, padam). Kumpulan = senarai nama untuk dimasukkan sekali gus
+ * ke mana-mana JK, dengan label cetakan. Mengubah kumpulan TIDAK mengubah lantikan yang sudah dibuat.
+ * guru = senarai guru (id_guru, nama, status, tag); selepasUbah(senaraiKumpulan) dipanggil selepas simpan/padam.
+ */
+function modalUrusKumpulan(guru, selepasUbah) {
+  let senarai = null, edit = null, cari = '';
+  const gMap = peta(guru, 'id_guru');
+  const m = bukaModal({ tajuk: 'Kumpulan guru', saiz: 'lebar', tanpaFokus: true, badan: '<div id="ukBadan">' + kosong('hourglass_empty', 'Memuatkan...', '') + '</div>', kaki: '<span class="flex-1"></span><button class="btn" data-tutup>Tutup</button>' });
+  const badan = () => m.querySelector('#ukBadan');
+  const lukisSenarai = () => {
+    edit = null;
+    badan().innerHTML = '<p class="kecil muted" style="margin-top:0">Simpan senarai guru yang selalu dilantik bersama, contohnya <b>Ketua-Ketua Panitia</b>. Masukkan kumpulan ke mana-mana jawatankuasa melalui <b>Agihan › Tambah kumpulan</b>. ' +
+      'Setiap guru tetap mendapat skor sendiri; senarai cetakan hanya menulis nama kumpulan. Mengubah kumpulan di sini tidak mengubah lantikan yang sudah dibuat.</p>' +
+      '<div class="baris antara mb-8"><b>' + senarai.length + ' kumpulan</b><button class="btn utama sm" id="ukBaru">' + ikon('add', 'sm') + 'Kumpulan baharu</button></div>' +
+      (senarai.length ? '<div class="jadual-bungkus"><table class="jadual padat"><thead><tr><th>Nama kumpulan</th><th>Ahli</th><th>Catatan</th><th></th></tr></thead><tbody>' +
+        senarai.map(k => '<tr><td><b>' + esc(k.nama) + '</b></td><td class="kecil" data-tip="' + esc(k.ahli.map(id => (gMap[id] || {}).nama).filter(Boolean).join(', ')) + '">' + k.ahli.filter(id => gMap[id]).length + ' guru</td>' +
+          '<td class="kecil muted">' + esc(k.catatan) + '</td><td class="kanan" style="white-space:nowrap"><button class="btn sm" data-ukubah="' + esc(k.id_kumpulan) + '">' + ikon('edit', 'sm') + 'Ubah</button> ' +
+          '<button class="btn-ikon" data-ukpadam="' + esc(k.id_kumpulan) + '" aria-label="Padam kumpulan" data-tip="Padam kumpulan">' + ikon('delete', 'sm') + '</button></td></tr>').join('') + '</tbody></table></div>'
+        : kosong('groups', 'Belum ada kumpulan', 'Cipta kumpulan pertama anda.'));
+    m.querySelector('#ukBaru').onclick = () => lukisBorang({ id_kumpulan: '', nama: '', catatan: '', ahli: [] });
+    $$('[data-ukubah]', m).forEach(b => b.onclick = () => lukisBorang(JSON.parse(JSON.stringify(senarai.find(k => k.id_kumpulan === b.dataset.ukubah)))));
+    $$('[data-ukpadam]', m).forEach(b => b.onclick = () => {
+      const k = senarai.find(x => x.id_kumpulan === b.dataset.ukpadam);
+      sahkan('Padam kumpulan', 'Padam kumpulan "' + k.nama + '"?\nLantikan yang sudah dibuat menggunakan kumpulan ini tidak terjejas.', 'Padam', true).then(ya => {
+        if (!ya) return;
+        api('hapusKumpulan', { id_kumpulan: k.id_kumpulan }).then(res => { showToast(res.message, 'success'); siap(res.data.kumpulan); }).catch(ralat);
+      });
+    });
+  };
+  const lukisBorang = k => {
+    edit = k; cari = '';
+    const pilih = {}; k.ahli.forEach(id => { pilih[id] = true; });
+    badan().innerHTML = '<div class="tindan"><div class="grid g-2"><div class="medan"><label for="ukNama">Nama kumpulan</label><input id="ukNama" class="input" maxlength="100" placeholder="cth: Ketua-Ketua Panitia" value="' + esc(k.nama) + '"></div>' +
+      '<div class="medan"><label for="ukCatatan">Catatan (pilihan)</label><input id="ukCatatan" class="input" maxlength="200" value="' + esc(k.catatan) + '"></div></div>' +
+      '<div class="grid g-2"><div class="medan"><label for="ukTag">Tanda pantas ikut tag</label><select id="ukTag" class="input"><option value="">Pilih tag...</option>' + pilihan(SENARAI_TAG.map(t => [t, labelTag(t)]), '') + '</select></div>' +
+      '<div class="medan"><label for="ukCari">Cari guru</label><input id="ukCari" class="input" placeholder="Nama guru..."></div></div>' +
+      '<div id="ukGuru"></div></div>';
+    m.querySelector('.modal-kaki').innerHTML = '<span class="kecil muted flex-1" id="ukBil"></span><button class="btn" id="ukKembali">Kembali</button><button class="btn utama" id="ukSimpan">' + ikon('check', 'sm') + 'Simpan kumpulan</button>';
+    const bil = () => { m.querySelector('#ukBil').textContent = Object.keys(pilih).filter(id => pilih[id]).length + ' guru dipilih'; };
+    const lukisGuru = () => {
+      const q = cari.trim().toLowerCase();
+      const senaraiG = guru.filter(g => (g.status === 'AKTIF' || pilih[g.id_guru]) && (!q || g.nama.toLowerCase().indexOf(q) !== -1))
+        .sort((a, b) => (pilih[b.id_guru] ? 1 : 0) - (pilih[a.id_guru] ? 1 : 0) || a.nama.localeCompare(b.nama));
+      m.querySelector('#ukGuru').innerHTML = '<div class="jadual-bungkus" style="max-height:320px;overflow-y:auto"><table class="jadual padat"><tbody>' +
+        (senaraiG.length ? senaraiG.map(g => '<tr><td style="width:36px"><input type="checkbox" class="kotak" data-ukg="' + esc(g.id_guru) + '"' + (pilih[g.id_guru] ? ' checked' : '') + ' aria-label="Pilih ' + esc(g.nama) + '"></td>' +
+          '<td>' + esc(g.nama) + (g.status !== 'AKTIF' ? ' <span class="cip kelabu">' + esc(g.status) + '</span>' : '') + '</td></tr>').join('') : '<tr><td class="muted kecil">Tiada guru.</td></tr>') + '</tbody></table></div>';
+      $$('[data-ukg]', m).forEach(c => c.onchange = () => { pilih[c.dataset.ukg] = c.checked; bil(); });
+      bil();
+    };
+    m.querySelector('#ukCari').addEventListener('input', debounce(ev => { cari = ev.target.value; lukisGuru(); }, 200));
+    m.querySelector('#ukTag').onchange = ev => {
+      const t = ev.target.value; if (!t) return;
+      guru.forEach(g => { if (g.status === 'AKTIF' && String(g.tag || '').split(',').map(x => x.trim()).indexOf(t) !== -1) pilih[g.id_guru] = true; });
+      ev.target.value = ''; lukisGuru();
+    };
+    m.querySelector('#ukKembali').onclick = () => { pulihKaki(); lukisSenarai(); };
+    m.querySelector('#ukSimpan').onclick = ev => {
+      const btn = ev.currentTarget; btn.disabled = true;
+      api('simpanKumpulan', { kumpulan: { id_kumpulan: k.id_kumpulan, nama: m.querySelector('#ukNama').value, catatan: m.querySelector('#ukCatatan').value,
+        ahli: Object.keys(pilih).filter(id => pilih[id]) } })
+        .then(res => { showToast(res.message, 'success'); pulihKaki(); siap(res.data.kumpulan); })
+        .catch(e => { btn.disabled = false; ralat(e); });
+    };
+    lukisGuru();
+    setTimeout(() => { const n = m.querySelector('#ukNama'); if (n) n.focus(); }, 50);
+  };
+  const pulihKaki = () => { m.querySelector('.modal-kaki').innerHTML = '<span class="flex-1"></span><button class="btn" data-tutup>Tutup</button>'; };
+  const siap = baru => { senarai = baru; if (selepasUbah) selepasUbah(baru); lukisSenarai(); };
+  api('senaraiKumpulan', {}).then(res => { senarai = res.data.kumpulan; lukisSenarai(); })
+    .catch(e => { ralat(e); badan().innerHTML = kosong('error', 'Gagal memuatkan', e.message); });
 }
 
 function lukisBarSimpan() {
@@ -2377,7 +2474,7 @@ function simpanAgihan(simpanJuga) {
   const belumAkui = A.slot.some(s => s.id_guru && A.amaranSlot[s.kunci] && !A.diakui[s.kunci + '|' + s.id_guru]);
   const semuaDiakui = !belumAkui && Object.keys(A.amaranSlot).length > 0;
   const senarai = A.slot.filter(slotDisimpan).map(s => ({ id_lantikan: s.id_lantikan, id_guru: s.id_guru, id_jawatan: s.id_jawatan,
-    tarikh_kuat_kuasa: s.tarikh_kuat_kuasa || A.tarikhLalai, tarikh_tamat: s.tarikh_tamat, butiran: String(s.butiran || '').trim() }));
+    tarikh_kuat_kuasa: s.tarikh_kuat_kuasa || A.tarikhLalai, tarikh_tamat: s.tarikh_tamat, butiran: String(s.butiran || '').trim(), kumpulan: s.id_guru ? s.kumpulan || '' : '' }));
   api('simpanLantikanPukal', { tahun: S.tahun, id_jk: A.idJk, senaraiLantikan: senarai, simpanJuga: simpanJuga || semuaDiakui }).then(res => {
     showToast(res.message, 'success', 5000);
     const id = A.idJk;
@@ -2444,7 +2541,7 @@ function muatJK() {
     r2.data.lantikan.forEach(l => {
       const g = !l.id_guru ? { nama: '', kosong: true } : (guru[l.id_guru] || { nama: l.id_guru });
       const j = jaw[l.id_jawatan] || { nama: l.id_jawatan, susunan: 99 };
-      (JK.ahli[l.id_jk] || (JK.ahli[l.id_jk] = [])).push({ jawatan: j.nama, id_jawatan: l.id_jawatan, susunan: Number(j.susunan) || 99, butiran: l.butiran || '', nama: g.nama, id_guru: l.id_guru, kosong: !!g.kosong });
+      (JK.ahli[l.id_jk] || (JK.ahli[l.id_jk] = [])).push({ jawatan: j.nama, id_jawatan: l.id_jawatan, susunan: Number(j.susunan) || 99, butiran: l.butiran || '', kumpulan: l.id_guru ? l.kumpulan || '' : '', nama: g.nama, id_guru: l.id_guru, kosong: !!g.kosong });
     });
     JK.berunit = {};
     Object.keys(JK.ahli).forEach(id => {
@@ -2454,6 +2551,27 @@ function muatJK() {
     });
     lukisGridJK();
   }).catch(e => { ralat(e); const g = $('#gridJK'); if (g) g.innerHTML = kosong('error', 'Gagal memuatkan', e.message); });
+}
+
+/** Himpun ahli berlabel kumpulan (jawatan + nama kumpulan sama) menjadi satu baris di kedudukan ahli pertamanya. */
+function himpunKumpulan(ahli) {
+  const keluar = [], indeks = {};
+  ahli.forEach(a => {
+    if (!a.kumpulan || a.kosong) { keluar.push(a); return; }
+    const k = a.id_jawatan + '|' + a.kumpulan.toLowerCase();
+    if (indeks[k] === undefined) {
+      indeks[k] = keluar.length;
+      keluar.push(Object.assign({}, a, { nama: a.kumpulan, butiran: '', ahliKumpulan: [a.nama] }));
+    } else keluar[indeks[k]].ahliKumpulan.push(a.nama);
+  });
+  // Baris kumpulan diletakkan selepas ahli individu yang sejawatan (cth. AJK individu dahulu, kemudian "Ketua-Ketua Panitia")
+  keluar.filter(x => x.ahliKumpulan).forEach(g => {
+    const i = keluar.indexOf(g);
+    let j = i;
+    while (j + 1 < keluar.length && keluar[j + 1].id_jawatan === g.id_jawatan) j++;
+    if (j > i) { keluar.splice(i, 1); keluar.splice(j, 0, g); }
+  });
+  return keluar;
 }
 
 // ---------- Muat turun senarai jawatankuasa (DOCX, dijana dalam pelayar) ----------
@@ -2470,14 +2588,15 @@ function modalDocxJK() {
       '<div class="medan"><label>Nama guru</label>' +
       '<label class="baris" style="gap:8px"><input type="checkbox" id="docxHuruf" checked> Tukar HURUF BESAR kepada huruf biasa (Mohd Fauzi bin Maulan)</label>' +
       '<label class="baris" style="gap:8px"><input type="checkbox" id="docxGelaran" checked> Tambah gelaran En / Pn (ikut bin / binti dalam nama)</label>' +
-      '<label class="baris" style="gap:8px"><input type="checkbox" id="docxKosong"> Sertakan jawatan yang belum diisi</label></div>',
+      '<label class="baris" style="gap:8px"><input type="checkbox" id="docxKosong"> Sertakan jawatan yang belum diisi</label>' +
+      '<label class="baris" style="gap:8px"><input type="checkbox" id="docxKumpulan" checked> Tulis nama kumpulan sahaja bagi ahli berkumpulan (cth. Ketua-Ketua Panitia)</label></div>',
     kaki: '<button class="btn" data-tutup>Batal</button><button class="btn utama" id="btnJanaDocx">' + ikon('download', 'sm') + 'Muat turun</button>'
   });
   $('#btnJanaDocx', m).onclick = () => {
     const skop = ($('input[name=skopDocx]:checked', m) || {}).value;
     const rows = barisJKTapis(skop === 'semua').filter(j => j.aktif === 'Y');
     if (!rows.length) { showToast('Tiada jawatankuasa untuk dimuat turun.', 'warning'); return; }
-    const blob = janaDocxJK(rows, { huruf: $('#docxHuruf', m).checked, gelaran: $('#docxGelaran', m).checked, kosong: $('#docxKosong', m).checked });
+    const blob = janaDocxJK(rows, { huruf: $('#docxHuruf', m).checked, gelaran: $('#docxGelaran', m).checked, kosong: $('#docxKosong', m).checked, kumpulan: $('#docxKumpulan', m).checked });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'Senarai Jawatankuasa ' + S.tahun + '.docx';
@@ -2527,12 +2646,13 @@ function janaDocxJK(rows, o) {
   if (S.setup.NAMA_SEKOLAH) badan += pTajuk(String(S.setup.NAMA_SEKOLAH).toUpperCase(), 0, true, 22);
   rows.forEach((j, i) => {
     badan += pTajuk(String(j.nama).toUpperCase(), i === 0 ? 360 : 280);
-    const ahli = (JK.ahli[j.id_jk] || []).filter(a => o.kosong || !a.kosong);
+    let ahli = (JK.ahli[j.id_jk] || []).filter(a => o.kosong || !a.kosong);
+    if (o.kumpulan) ahli = himpunKumpulan(ahli);
     if (!ahli.length) { badan += pBaris(run('Belum ada ahli dilantik')); return; }
     let labelLepas = null;
     ahli.forEach(a => {
       const label = labelJaw(a.jawatan);
-      const teks = (a.kosong ? '(belum diisi)' : nama(a.nama)) + (a.butiran ? ' (' + a.butiran + ')' : '');
+      const teks = a.ahliKumpulan ? a.nama : (a.kosong ? '(belum diisi)' : nama(a.nama)) + (a.butiran ? ' (' + a.butiran + ')' : '');
       badan += pBaris(label === labelLepas ? tab + tab + run(teks) : run(label) + tab + run(':') + tab + run(teks));
       labelLepas = label;
     });
@@ -2651,12 +2771,13 @@ function lukisGridJK() {
     if (buka) {
       const berunit = JK.berunit && JK.berunit[j.id_jk];
       let unitSemasa = null;
-      h += '<div class="isi-jk">' + (ahli.length ? '<div class="senarai-ahli">' + ahli.map(a => {
+      h += '<div class="isi-jk">' + (ahli.length ? '<div class="senarai-ahli">' + himpunKumpulan(ahli).map(a => {
         const unit = kunciUnit(a.butiran);
         let t = '';
         if (berunit && unit && unit !== unitSemasa) { unitSemasa = unit; t = '<div class="tajuk-unit">' + ikon('flag', 'sm') + esc(unit) + '</div>'; }
         return t + '<div class="jawatan">' + esc(a.jawatan) + ((berunit ? butiranLebih(a.butiran) : a.butiran) ? ' <span class="muted">(' + esc(berunit ? butiranLebih(a.butiran) : a.butiran) + ')</span>' : '') + '</div>' +
-          '<div class="nama-ahli">' + (a.kosong ? '<span class="ambar">Belum diisi</span>' : cari && a.nama.toLowerCase().indexOf(cari) !== -1 ? '<mark>' + esc(a.nama) + '</mark>' : esc(a.nama)) + '</div>';
+          '<div class="nama-ahli">' + (a.ahliKumpulan ? ikon('groups', 'sm') + ' <b>' + esc(a.nama) + '</b> <span class="kecil muted">(' + a.ahliKumpulan.length + ' guru: ' +
+            a.ahliKumpulan.map(n => cari && n.toLowerCase().indexOf(cari) !== -1 ? '<mark>' + esc(n) + '</mark>' : esc(n)).join(', ') + ')</span>' : a.kosong ? '<span class="ambar">Belum diisi</span>' : cari && a.nama.toLowerCase().indexOf(cari) !== -1 ? '<mark>' + esc(a.nama) + '</mark>' : esc(a.nama)) + '</div>';
       }).join('') + '</div>'
         : '<p class="kecil muted">Belum ada ahli dilantik.</p>') +
         (j.kosongWajib.length ? '<p class="kecil ambar mt-8">' + ikon('error', 'sm') + ' ' + esc(j.kosongWajib.join(', ')) + ' belum diisi</p>' : '') + '</div>';
@@ -2787,6 +2908,7 @@ function renderGuru() {
   if (S.param.zon) GR.zon = S.param.zon;
   $('#kandungan').innerHTML = kepala('Guru', 'Guru', 'Isi masa mengajar terus dalam jadual. Klik nama guru untuk melihat profil.',
     menuTitik('<button class="btn">' + ikon('upload_file') + 'Import</button>', [['importGuru', 'Import senarai guru', 'group_add'], ['importMasa', 'Import masa mengajar (CSV)', 'schedule'], ['resetGuru', 'Buang semua guru (reset)', 'delete_sweep']]) +
+    '<button class="btn" id="btnKumpulanGuru" data-tip="Senarai guru tersimpan, cth. Ketua-Ketua Panitia, untuk dimasukkan ke jawatankuasa sekali gus">' + ikon('groups') + 'Kumpulan</button>' +
     '<button class="btn utama" id="btnTambahGuru">' + ikon('person_add') + 'Tambah Guru</button>') +
     '<div class="kad"><div class="kad-kepala"><div class="baris"><div class="carian" style="min-width:240px"><span class="ms sm">search</span>' +
     '<input class="input sm" id="cariGuruSenarai" placeholder="Cari nama atau emel..." value="' + esc(GR.cari) + '"></div>' +
@@ -2794,6 +2916,7 @@ function renderGuru() {
     '<div class="baris" id="barPilihGuru"></div><div class="seg" id="segZonGuru"></div></div>' +
     '<div id="tableGuru">' + rangka(320) + '</div></div>';
   $('#btnTambahGuru').onclick = () => modalGuru(null);
+  $('#btnKumpulanGuru').onclick = () => { if (GR.data) modalUrusKumpulan(GR.data.guru, null); };
   $$('#kandungan [data-aksi]').forEach(b => b.onclick = () => {
     b.closest('.menu-titik').classList.remove('buka');
     if (b.dataset.aksi === 'importGuru') modalImportGuru(); else if (b.dataset.aksi === 'resetGuru') modalBuangGuru(true); else modalImportMasa();
