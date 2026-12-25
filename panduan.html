@@ -424,6 +424,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     <li><b>Bidang</b>: PK hanya boleh mengurus JK dalam bidangnya.</li>
     <li><b>Aktif</b>: matikan jika JK tidak lagi digunakan. Lantikannya tidak dikira, dan rekod lama kekal.</li>
     <li><b>Wajib</b>: penanda pada JK sahaja dan tidak mengubah skor. Amaran "Jawatan wajib kosong" datang daripada jawatan yang ditanda wajib di Tetapan › Senarai rujukan › Jawatan.</li>
+    <li id="susunan-jk"><b>Susunan (pilihan)</b>: nombor untuk menetapkan susunan JK dalam senarai dan muat turun DOCX, contohnya ikut buku pengurusan sekolah. Nombor kecil dipaparkan dahulu, mengatasi susunan tahap. Kosongkan untuk susunan automatik: tahap, tempoh, kemudian nama. Nama yang bermula dengan nombor (1, 2 … 10) disusun ikut nombor.</li>
   </ul>
 
   <h3 id="guna-lantik">Lantik ahli</h3>
@@ -435,6 +436,17 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     <li><div><b class="t">Tambah butiran jika perlu</b><span class="d">Tekan <b>+ butiran</b> untuk menulis unit atau kelas, contohnya "1 Al Biruni" atau "Kelab Hoki". Sistem menggunakannya untuk menyusun ahli.</span></div></li>
     <li><div><b class="t">Simpan</b><span class="d">Perubahan belum disimpan selagi anda tidak menekan <b>Simpan</b> pada bar di bawah skrin. Jika ada amaran, pilih <b>Tukar Guru</b> atau <b>Simpan Juga</b> jika anda ada sebab untuk meneruskan.</span></div></li>
   </ol>
+
+  <h3 id="guna-kumpulan">Tambah ramai guru sekali gus</h3>
+  <p>Untuk melantik satu kumpulan, contohnya semua Ketua Panitia sebagai AJK JK Kurikulum, tekan <b>Tambah kumpulan</b> di Urus ahli.</p>
+  <figure class="gbr"><a href="img/panduan/guna-kumpulan.webp" target="_blank"><img src="img/panduan/guna-kumpulan.webp" alt="Tetingkap Tambah kumpulan dengan pilihan sumber, jawatan, senarai guru bertanda serta beban sekarang dan jika dilantik" loading="lazy" width="1600" height="1110"></a></figure>
+  <ol class="langkah">
+    <li><div><b class="t">Pilih sumber guru</b><span class="d"><b>Tag guru</b> (cth. semua Ketua Panitia atau GKMP), <b>Pemegang jawatan</b> di mana-mana JK (cth. semua Guru Penasihat), <b>Ahli JK lain</b> (boleh hadkan kepada satu jawatan dalam JK itu), atau <b>Pilih sendiri</b>.</span></div></li>
+    <li><div><b class="t">Pilih jawatan</b><span class="d">Pada <b>Lantik sebagai</b>, pilih jawatan dalam JK ini, contohnya Ahli Jawatankuasa. Butiran adalah pilihan dan sama untuk semua guru.</span></div></li>
+    <li><div><b class="t">Semak senarai</b><span class="d">Semua guru aktif daripada sumber itu ditanda. Lihat <b>Beban sekarang</b> dan <b>Jika dilantik</b>, kemudian nyahtanda guru yang tidak sesuai, contohnya yang sudah terbeban.</span></div></li>
+    <li><div><b class="t">Tambah, kemudian Simpan</b><span class="d">Tekan <b>Tambah</b>, kemudian <b>Simpan</b> pada bar di bawah skrin.</span></div></li>
+  </ol>
+  <div class="nota"><p>Setiap guru mendapat lantikan dan skor sendiri. Lantikan dibuat sekali sahaja: guru yang diberi tag yang sama kemudian <b>tidak</b> ditambah sendiri. Ulang Tambah kumpulan; guru yang sudah ada dalam JK tidak ditambah dua kali.</p></div>
 
   <h3 id="guna-terbeban">Selesaikan guru terbeban</h3>
   <p>Inilah kerja utama sistem. Di Analisis, buka tab <b>Terbeban</b> dan klik nama guru. Profil menunjukkan punca bebannya: masa mengajar atau tugas.</p>
@@ -682,6 +694,9 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     <details><summary>Guru nampak "Akaun belum dipautkan" di Tugas Saya?</summary><p>Emel akaun Google guru itu tiada dalam senarai Guru. Betulkan emel di profil guru supaya sama dengan akaun yang digunakan.</p></details>
     <details><summary>Saya dah pilih guru, tapi lantikan hilang selepas keluar dari skrin?</summary><p>Perubahan di Urus ahli belum disimpan sehingga anda menekan <b>Simpan</b> pada bar di bawah skrin.</p></details>
     <details><summary>Guru bersama ambil cuti bersalin. Apa jadi pada indeks orang lain?</summary><p>Guru Cuti tidak termasuk dalam kiraan median, jadi median boleh berubah sedikit dan indeks guru lain ikut berubah. Tugas guru tersebut masih bersamanya sehingga anda menukar lantikan. Sistem menandanya sebagai Tidak aktif sebagai peringatan.</p></details>
+    <details id="susunan-ahli"><summary>Macam mana nak naikkan GKMP ke atas Ketua Panitia dalam senarai ahli JK?</summary><p>Susunan ahli dalam jawatankuasa mengikut susunan jawatan di <b>Tetapan › Senarai rujukan › Jawatan</b>. Tekan anak panah ke atas pada <b>Guru Kanan Mata Pelajaran</b> sehingga berada di atas <b>Ketua Panitia</b>, kemudian Simpan. Susunan ini terpakai untuk semua jawatankuasa dan muat turun DOCX.</p></details>
+    <details><summary>Senarai jawatankuasa tidak ikut susunan buku pengurusan sekolah?</summary><p>Isi ruangan <b>Susunan</b> dalam borang Edit Jawatankuasa. JK dengan nombor kecil dipaparkan dahulu dalam senarai dan muat turun DOCX. Nama JK yang bermula dengan nombor (1, 2 … 10) juga disusun ikut nombor. Lihat <a href="#susunan-jk">Susunan JK</a>.</p></details>
+    <details><summary>Boleh lantik semua Ketua Panitia (atau semua Guru Penasihat) sekali gus?</summary><p>Boleh. Di Urus ahli, tekan <b>Tambah kumpulan</b> dan pilih sumber guru: tag, pemegang jawatan, ahli JK lain atau pilih sendiri. Setiap guru mendapat lantikan dan skor sendiri. Lihat <a href="#guna-kumpulan">Tambah ramai guru sekali gus</a>.</p></details>
     <details id="url-hilang"><summary>Terlupa URL web app sistem? Di mana nak cari semula?</summary>
       <p>URL sentiasa boleh dilihat semula oleh pemilik salinan:</p>
       <ol>
