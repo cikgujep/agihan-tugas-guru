@@ -2051,6 +2051,15 @@ function lukisPosisi() {
     '<button class="btn sm" id="btnTambahPosisi">' + ikon('add', 'sm') + 'Tambah posisi</button>' +
     '<button class="btn sm" id="btnTambahKumpulan" data-tip="Tambah ramai guru sekali gus: ikut tag, jawatan atau ahli JK lain">' + ikon('group_add', 'sm') + 'Tambah kumpulan</button>' +
     '<input type="date" id="tarikhLalai" class="input sm" style="width:auto" value="' + esc(A.tarikhLalai) + '" data-tip="Tarikh kuat kuasa lantikan baharu" aria-label="Tarikh kuat kuasa"></div></div><div>';
+  // Senarai kumpulan dalam JK ini, dengan butang buang sekali gus
+  const kiraKump = {};
+  A.slot.forEach(s => { if (s.id_guru && s.kumpulan) kiraKump[s.kumpulan] = (kiraKump[s.kumpulan] || 0) + 1; });
+  const namaKump = Object.keys(kiraKump).sort((a, b) => a.localeCompare(b));
+  if (namaKump.length) {
+    h += '<div class="baris" style="flex-wrap:wrap;gap:8px;padding:10px 16px;border-bottom:1px solid var(--border)"><span class="kecil muted">Kumpulan dalam JK ini:</span>' +
+      namaKump.map((n, i) => '<span class="cip biru" style="padding:2px 4px 2px 10px">' + ikon('groups', 'sm') + esc(n) + ' (' + kiraKump[n] + ' guru)' +
+        '<button class="btn hantu sm" style="height:22px;padding:0 6px;margin-left:4px" data-buangkumpulan="' + i + '" data-tip="Keluarkan semua guru kumpulan ini daripada JK ini">' + ikon('group_remove', 'sm') + 'Buang</button></span>').join('') + '</div>';
+  }
   let unitSemasa = null;
   A.slot.forEach(s => {
     const jaw = jawMap[s.id_jawatan] || { nama: s.id_jawatan, skor: 0 };
@@ -2086,6 +2095,26 @@ function lukisPosisi() {
   $('#tablePosisi').innerHTML = h;
 
   $('#tarikhLalai').onchange = ev => { A.tarikhLalai = ev.target.value || (S.tahun + '-01-01'); };
+  $$('#tablePosisi [data-buangkumpulan]').forEach(b => b.onclick = ev => {
+    ev.stopPropagation();
+    const nama = namaKump[Number(b.dataset.buangkumpulan)];
+    const n = kiraKump[nama];
+    sahkan('Buang kumpulan "' + nama + '"?', n + ' guru dalam kumpulan ini akan dikeluarkan daripada jawatankuasa ini. Jawatankuasa lain dan senarai kumpulan tersimpan tidak terjejas. Tekan Simpan selepas ini untuk merekodkan perubahan.', 'Buang ' + n + ' guru', true).then(ya => {
+      if (!ya) return;
+      const wajibId = (S.rujukan.jawatan || []).filter(j => j.wajib_setiap_jk === 'Y').map(j => j.id_jawatan);
+      A.slot.filter(s => s.id_guru && s.kumpulan === nama).forEach(s => {
+        s.id_guru = ''; s.kumpulan = '';
+        delete A.amaranSlot[s.kunci];
+        // Buang posisi sepenuhnya, kecuali ia satu-satunya posisi bagi jawatan wajib
+        if (wajibId.indexOf(s.id_jawatan) === -1 || A.slot.filter(x => x.id_jawatan === s.id_jawatan).length > 1) {
+          A.slot = A.slot.filter(x => x.kunci !== s.kunci);
+          if (A.slotAktif === s.kunci) A.slotAktif = null;
+        }
+      });
+      lukisAgihan();
+      showToast(n + ' guru dikeluarkan. Tekan Simpan untuk merekodkan.', 'success');
+    });
+  });
   $$('#tablePosisi [data-nyahkumpulan]').forEach(b => b.onclick = ev => {
     ev.stopPropagation();
     A.slot.find(x => x.kunci === Number(b.dataset.nyahkumpulan)).kumpulan = '';
@@ -2836,7 +2865,7 @@ function modalJK(j) {
       .catch(e => { ralat(e); ev.target.disabled = false; });
   };
   const h = m.querySelector('#btnHapusJK');
-  if (h) h.onclick = () => sahkan('Padam jawatankuasa?', 'Jawatankuasa "' + j.nama + '" akan dipadam. Jawatankuasa yang mempunyai rekod lantikan tidak boleh dipadam; nyahaktifkan sahaja.', 'Padam', true)
+  if (h) h.onclick = () => sahkan('Padam jawatankuasa?', 'Jawatankuasa "' + j.nama + '" akan dipadam. Jawatankuasa yang masih mempunyai ahli tidak boleh dipadam; kosongkan ahli dahulu atau nyahaktifkan sahaja.', 'Padam', true)
     .then(ya => { if (!ya) return; api('hapusJK', { id_jk: j.id_jk }).then(res => { showToast(res.message, 'success'); m.tutup(); muatJK(); }).catch(ralat); });
 }
 
