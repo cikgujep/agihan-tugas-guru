@@ -759,6 +759,11 @@ function debounce(fn, ms) {
 function peta(arr, k) { const m = {}; (arr || []).forEach(x => { m[x[k]] = x; }); return m; }
 function namaBidang(id) { const b = (S.rujukan.bidang || []).find(x => x.id_bidang === id); return b ? b.nama : (id || '-'); }
 function namaBidangPendek(id) { return namaBidang(id).replace(/^Pengurusan\s+/i, ''); }
+/** Bidang PK: "A,B" atau "*" (semua). Pulangkan null = semua bidang (atau bukan PK). */
+function senaraiBidang(v) { const s = String(v || '').trim(); return s === '*' ? null : s.split(',').map(x => x.trim()).filter(Boolean); }
+function bidangSaya() { return S.user && S.user.role === 'PK' ? senaraiBidang(S.user.id_bidang) : null; }
+function bolehBidang(id) { const b = bidangSaya(); return !b || b.indexOf(id) !== -1; }
+function namaBidangSenarai(v) { const b = senaraiBidang(v); return !b ? 'Semua bidang' : (b.map(namaBidangPendek).join(', ') || '-'); }
 function namaJawatan(id) { const j = (S.rujukan.jawatan || []).find(x => x.id_jawatan === id); return j ? j.nama : id; }
 /** Masa mengajar: disimpan dalam minit, dipaparkan dalam "masa" (1 masa = MINIT_SETIAP_MASA minit). */
 function minitSeMasa() { return Number(S.setup.MINIT_SETIAP_MASA) || 30; }
@@ -1034,7 +1039,7 @@ function binaKerangka() {
   $('#avatarPengguna').textContent = inisial(S.user.nama);
   $('#avatarPengguna').title = S.user.email;
   const p = $('#perananPengguna');
-  p.textContent = S.user.role + (S.user.role === 'PK' && S.user.id_bidang ? ' - ' + namaBidangPendek(S.user.id_bidang) : '');
+  p.textContent = S.user.role + (S.user.role === 'PK' && S.user.id_bidang ? ' - ' + namaBidangSenarai(S.user.id_bidang) : '');
   p.className = 'peranan ' + S.user.role;
   $('#teksVersi').innerHTML = 'Sistem Agihan Tugas Guru v' + esc(S.boot.versi) + '<br><span class="hak-cipta">cikgujep &copy; 2026</span>';
 
@@ -1644,7 +1649,7 @@ function bukaProfilGuru(idGuru) {
 // ----------------------------------------------------------------------------
 function bolehTukar(l) {
   if (!l.id_lantikan) return false;
-  return adalahAdmin() || (S.user.role === 'PK' && l.id_bidang === S.user.id_bidang);
+  return adalahAdmin() || (S.user.role === 'PK' && bolehBidang(l.id_bidang));
 }
 function segarHalaman() {
   const f = { guru: 'muatGuru', papan: 'muatPapan', jk: 'muatJK' }[S.halaman];
@@ -1750,7 +1755,9 @@ function renderTugasSaya() {
     }
     if (!d.dipautkan) {
       b.innerHTML = '<div class="kad">' + (pilih ? kosong('person_search', 'Pilih guru', 'Pilih nama guru di atas untuk melihat tugas dan surat lantikannya.')
-        : kosong('link_off', 'Akaun belum dipautkan', 'Emel akaun anda (' + S.user.email + ') tiada dalam senarai guru. Sila hubungi pentadbir sistem.')) + '</div>';
+        : kosong('link_off', 'Akaun belum dipautkan', 'Emel akaun anda (' + S.user.email + ') tiada dalam senarai guru. Jika anda tersilap akaun, tukar kepada akaun sekolah. Jika emel ini betul, hubungi pentadbir sistem.',
+          '<a class="btn utama" href="https://accounts.google.com/AccountChooser" target="_top">' + ikon('switch_account', 'sm') + 'Tukar akaun Google</a>' +
+          '<p class="sangat-kecil muted mt-16" style="text-align:left;max-width:360px;margin-left:auto;margin-right:auto">Selepas memilih akaun sekolah, buka semula pautan sistem. Jika sistem masih membuka akaun yang sama, buka pautan dalam tetingkap Inkognito (Peribadi) dan log masuk dengan akaun sekolah sahaja.</p>')) + '</div>';
       return;
     }
     const g = d.guru || { nama: S.user.nama, M: 0, T: 0, bil: 0, indeks: null };
@@ -2532,7 +2539,7 @@ const JK = { data: null, ahli: {}, tab: '', tahap: '', cari: '', w07: false, buk
 
 function renderJK() {
   JK.w07 = !!S.param.tapisW07;
-  if (S.user.role === 'PK') JK.tab = S.user.id_bidang;
+  if (S.user.role === 'PK') { const b = bidangSaya(); JK.tab = b && b.length === 1 ? b[0] : (bolehBidang(JK.tab) ? JK.tab : ''); }
   $('#kandungan').innerHTML = kepala('Jawatankuasa', 'Jawatankuasa', 'Klik jawatankuasa untuk melihat ahlinya. Tekan "Urus ahli" untuk mengubah lantikan.',
     (adalahAdmin() ? menuTitik('<button class="btn">' + ikon('more_horiz') + 'Lagi</button>', [['salin', 'Salin lantikan dari tahun lepas', 'content_copy']]) : '') +
     '<button class="btn utama" id="btnTambahJK">' + ikon('add') + 'Tambah Jawatankuasa</button>') +
@@ -2759,7 +2766,7 @@ function barisJKTapis(semua) {
   // Carian merangkumi nama JK dan nama guru ahli
   const cari = semua ? '' : JK.cari.trim().toLowerCase();
   const padanGuru = j => cari && (JK.ahli[j.id_jk] || []).some(a => a.nama.toLowerCase().indexOf(cari) !== -1);
-  return JK.data.filter(j => semua ? (S.user.role !== 'PK' || j.id_bidang === S.user.id_bidang) :
+  return JK.data.filter(j => semua ? bolehBidang(j.id_bidang) :
     (!JK.tab || j.id_bidang === JK.tab) && (!JK.tahap || j.tahap === JK.tahap) &&
     (!cari || j.nama.toLowerCase().indexOf(cari) !== -1 || padanGuru(j)) && (!JK.w07 || (j.aktif === 'Y' && (!j.ahli || j.kosongWajib.length || j.kosongPosisi))))
     .sort((a, b) => (a.aktif === b.aktif ? 0 : a.aktif === 'Y' ? -1 : 1) || bandingJK(a, b));
@@ -2767,8 +2774,9 @@ function barisJKTapis(semua) {
 
 function lukisGridJK() {
   if (!JK.data || !$('#gridJK')) return;
-  const bidang = S.user.role === 'PK' ? (S.rujukan.bidang || []).filter(b => b.id_bidang === S.user.id_bidang) : (S.rujukan.bidang || []);
-  $('#tabBidangJK').innerHTML = (S.user.role === 'PK' ? '' : '<button data-tab="" class="' + (!JK.tab ? 'aktif' : '') + '">Semua (' + JK.data.length + ')</button>') +
+  const bidang = (S.rujukan.bidang || []).filter(b => bolehBidang(b.id_bidang));
+  const satuBidang = S.user.role === 'PK' && bidangSaya() && bidangSaya().length === 1;
+  $('#tabBidangJK').innerHTML = (satuBidang ? '' : '<button data-tab="" class="' + (!JK.tab ? 'aktif' : '') + '">Semua (' + JK.data.length + ')</button>') +
     bidang.map(b => '<button data-tab="' + esc(b.id_bidang) + '" class="' + (JK.tab === b.id_bidang ? 'aktif' : '') + '">' + esc(namaBidangPendek(b.id_bidang)) +
       ' (' + JK.data.filter(j => j.id_bidang === b.id_bidang).length + ')</button>').join('');
   $$('#tabBidangJK button').forEach(b => b.onclick = () => { JK.tab = b.dataset.tab; lukisGridJK(); });
@@ -2830,9 +2838,9 @@ function lukisGridJK() {
 
 function modalJK(j) {
   const baru = !j;
-  j = j || { nama: '', id_bidang: S.user.role === 'PK' ? S.user.id_bidang : (JK.tab || ''), tahap: 'SOKONGAN', jenis_tempoh: 'SEPANJANG_TAHUN',
+  j = j || { nama: '', id_bidang: JK.tab || (bidangSaya() || [''])[0], tahap: 'SOKONGAN', jenis_tempoh: 'SEPANJANG_TAHUN',
     faktor_tempoh: S.setup.FAKTOR_SEPANJANG_TAHUN, wajib: 'T', aktif: 'Y', catatan: '' };
-  const bidangPilihan = S.user.role === 'PK' ? (S.rujukan.bidang || []).filter(b => b.id_bidang === S.user.id_bidang) : S.rujukan.bidang;
+  const bidangPilihan = (S.rujukan.bidang || []).filter(b => bolehBidang(b.id_bidang));
   const m = bukaModal({
     tajuk: baru ? 'Tambah Jawatankuasa' : 'Edit Jawatankuasa', id: 'modalJK',
     badan: '<div class="tindan"><div class="medan"><label for="jkNama">Nama Jawatankuasa</label><input id="jkNama" class="input" value="' + esc(j.nama) + '" maxlength="150"></div>' +
@@ -3906,7 +3914,7 @@ function muatPengguna() {
     const rows = res.data.pengguna.slice().sort((a, b) => ['ADMIN', 'PK', 'GURU'].indexOf(a.peranan) - ['ADMIN', 'PK', 'GURU'].indexOf(b.peranan) || a.emel.localeCompare(b.emel));
     $('#jadualPengguna').innerHTML = '<div class="jadual-bungkus"><table class="jadual"><thead><tr><th>Emel</th><th>Nama</th><th>Peranan</th><th>Bidang (PK)</th><th>Aktif</th><th class="kanan">Tindakan</th></tr></thead><tbody>' +
       rows.map(u => '<tr><td class="mono">' + esc(u.emel) + (u.emel === res.data.saya ? ' <span class="cip biru">Anda</span>' : '') + '</td><td>' + esc(u.nama || u.guru || '-') + '</td>' +
-        '<td><span class="peranan ' + esc(u.peranan) + '">' + esc(u.peranan) + '</span></td><td>' + (u.peranan === 'PK' ? esc(namaBidangPendek(u.id_bidang)) : '<span class="muted">-</span>') + '</td>' +
+        '<td><span class="peranan ' + esc(u.peranan) + '">' + esc(u.peranan) + '</span></td><td>' + (u.peranan === 'PK' ? esc(namaBidangSenarai(u.id_bidang)) : '<span class="muted">-</span>') + '</td>' +
         '<td><label class="togol"><input type="checkbox" data-aktif="' + esc(u.emel) + '"' + (u.aktif === 'Y' ? ' checked' : '') + (u.emel === res.data.saya ? ' disabled' : '') + '><span class="trek"></span></label></td>' +
         '<td class="kanan"><button class="btn-ikon" data-edit="' + esc(u.emel) + '" aria-label="Edit">' + ikon('edit', 'sm') + '</button>' +
         (u.emel !== res.data.saya ? '<button class="btn-ikon" data-padam="' + esc(u.emel) + '" aria-label="Padam">' + ikon('delete', 'sm') + '</button>' : '') + '</td></tr>').join('') + '</tbody></table></div>';
@@ -3927,19 +3935,30 @@ function modalPengguna(u) {
     tajuk: baru ? 'Tambah Pengguna' : 'Edit Pengguna',
     badan: '<div class="tindan"><div class="medan"><label for="uEmel">Emel</label><input id="uEmel" type="email" class="input" value="' + esc(u.emel) + '"></div>' +
       '<div class="medan"><label for="uNama">Nama</label><input id="uNama" class="input" value="' + esc(u.nama) + '"></div>' +
-      '<div class="grid g-2"><div class="medan"><label for="uPeranan">Peranan</label><select id="uPeranan" class="input">' + pilihan([['ADMIN', 'ADMIN'], ['PK', 'PK (Penolong Kanan)'], ['GURU', 'GURU']], u.peranan) + '</select></div>' +
-      '<div class="medan" id="medanBidang"><label for="uBidang">Bidang (PK)</label><select id="uBidang" class="input">' + pilihanBidang(u.id_bidang, '- Pilih -') + '</select></div></div>' +
+      '<div class="medan"><label for="uPeranan">Peranan</label><select id="uPeranan" class="input">' + pilihan([['ADMIN', 'ADMIN'], ['PK', 'PK / Pengetua / PKP'], ['GURU', 'GURU']], u.peranan) + '</select></div>' +
+      '<div class="medan" id="medanBidang"><label>Bidang yang boleh diurus</label>' +
+        '<label class="baris kecil" style="gap:6px;margin:4px 0 6px"><input type="checkbox" class="kotak" id="uBidangSemua"' + (String(u.id_bidang).trim() === '*' ? ' checked' : '') + '> <b>Semua bidang</b> <span class="muted">(cth. Pengetua)</span></label>' +
+        '<div id="uBidangSenarai" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">' + (S.rujukan.bidang || []).map(b => '<label class="baris kecil" style="gap:6px"><input type="checkbox" class="kotak" data-ubidang="' + esc(b.id_bidang) + '"' +
+          ((senaraiBidang(u.id_bidang) || []).indexOf(b.id_bidang) !== -1 ? ' checked' : '') + '> ' + esc(b.nama) + '</label>').join('') + '</div>' +
+        '<div class="sangat-kecil muted mt-8">Tanda lebih daripada satu untuk PKP atau Pengetua. Tetapan kekal untuk ADMIN sahaja.</div></div>' +
       '<label class="togol"><input type="checkbox" id="uAktif"' + (u.aktif === 'Y' ? ' checked' : '') + '><span class="trek"></span>Aktif</label></div>',
     kaki: '<button class="btn" data-tutup>Batal</button><button class="btn utama" id="btnSimpanPengguna">Simpan</button>'
   });
-  const togolBidang = () => { m.querySelector('#medanBidang').style.visibility = m.querySelector('#uPeranan').value === 'PK' ? 'visible' : 'hidden'; };
+  const togolBidang = () => {
+    m.querySelector('#medanBidang').style.display = m.querySelector('#uPeranan').value === 'PK' ? '' : 'none';
+    const semua = m.querySelector('#uBidangSemua').checked;
+    m.querySelectorAll('[data-ubidang]').forEach(c => { c.disabled = semua; });
+    m.querySelector('#uBidangSenarai').style.opacity = semua ? 0.5 : 1;
+  };
   m.querySelector('#uPeranan').onchange = togolBidang;
+  m.querySelector('#uBidangSemua').onchange = togolBidang;
   togolBidang();
+  const nilaiBidang = () => m.querySelector('#uBidangSemua').checked ? '*' : [...m.querySelectorAll('[data-ubidang]:checked')].map(c => c.dataset.ubidang).join(',');
   m.querySelector('#btnSimpanPengguna').onclick = ev => {
     const b = ev.currentTarget;
     b.disabled = true;
     api('simpanPengguna', { asal: u.emel || '', emel: m.querySelector('#uEmel').value, nama: m.querySelector('#uNama').value, peranan: m.querySelector('#uPeranan').value,
-      id_bidang: m.querySelector('#uBidang').value, aktif: m.querySelector('#uAktif').checked ? 'Y' : 'T' })
+      id_bidang: nilaiBidang(), aktif: m.querySelector('#uAktif').checked ? 'Y' : 'T' })
       .then(r => { showToast(r.message, 'success'); m.tutup(); muatPengguna(); }).catch(e => { ralat(e); b.disabled = false; });
   };
 }

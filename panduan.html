@@ -334,7 +334,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     <thead><tr><th>Peranan</th><th>Boleh buat</th></tr></thead>
     <tbody>
       <tr><td><b>ADMIN</b></td><td>Semua perkara: tetapan, pengguna, guru, semua jawatankuasa, surat dan emel.</td></tr>
-      <tr><td><b>PK</b></td><td>Melantik dan menukar ahli dalam jawatankuasa bidangnya sahaja. Melihat Analisis dan Tugas Guru. Menu Guru, Surat dan Tetapan hanya untuk ADMIN.</td></tr>
+      <tr><td><b>PK</b></td><td>Melantik dan menukar ahli dalam jawatankuasa bidang yang ditanda untuknya sahaja. Satu PK boleh diberi satu, beberapa atau <b>semua bidang</b>: contohnya PKP (Pentadbiran dan Kurikulum) atau Pengetua (Semua bidang). Melihat Analisis dan Tugas Guru. Menu Guru, Surat dan Tetapan hanya untuk ADMIN.</td></tr>
       <tr><td><b>GURU</b></td><td>Melihat <em>Tugas Saya</em>: lantikan sendiri, Indeks Beban sendiri dan surat sendiri. Guru tidak melihat indeks rakan.</td></tr>
     </tbody>
   </table></div>
@@ -494,7 +494,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       <tr><td>Guru cuti panjang</td><td>Tukar status kepada <b>Cuti</b>. Jika tugasnya perlu diteruskan, gantikan guru dalam lantikan itu. Tukar semula kepada Aktif apabila guru kembali.</td></tr>
       <tr><td>Jawatan kosong sementara</td><td>Simpan posisi tanpa guru. Posisi ditanda Belum diisi dan tidak keluar dalam surat.</td></tr>
       <tr><td>JK baharu ditubuhkan</td><td>Tambah Jawatankuasa, kemudian Urus ahli.</td></tr>
-      <tr><td>JK dibubarkan</td><td>Edit JK dan matikan <b>Aktif</b>. JK yang masih ada ahli aktif (termasuk tahun lepas) tidak boleh dipadam. JK yang sudah dikosongkan boleh dipadam.</td></tr>
+      <tr><td>JK dibubarkan</td><td>Edit JK dan matikan <b>Aktif</b>. JK yang masih ada ahli aktif (termasuk tahun lepas) tidak boleh dipadam. JK yang sudah dikosongkan boleh dipadam. Ahli yang dibuang dipadam terus daripada tab LANTIKAN apabila anda tekan Simpan.</td></tr>
     </tbody>
   </table></div>
 
@@ -706,7 +706,8 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     <details><summary>Boleh tukar skor jawatan atau tambah jawatan baharu?</summary><p>Boleh. Buka Tetapan › Senarai rujukan › Jawatan. Anda boleh mengubah skor, menambah jawatan, menetapkan gred minimum cadangan dan menanda jawatan wajib. Pemberat tahap dan faktor tempoh pula di Tetapan › Lanjutan.</p></details>
     <details><summary>Seorang guru boleh pegang dua jawatan dalam JK yang sama?</summary><p>Boleh. Jika butirannya berbeza, contohnya penasihat dua kelab, sistem tidak menganggapnya lantikan berganda. Jika butirannya sama, amaran Lantikan berganda dipaparkan.</p></details>
     <details><summary>Sistem tak benarkan padam guru?</summary><p>Butang Padam dalam profil menolak guru yang ada rekod lantikan, supaya rekod tidak hilang tanpa sengaja. Tukar status kepada Bertukar keluar. Jika memang mahu membuang guru bersama lantikannya, tanda guru itu di jadual Guru dan tekan <b>Buang yang ditanda</b>.</p></details>
-    <details><summary>Guru nampak "Akaun belum dipautkan" di Tugas Saya?</summary><p>Emel akaun Google guru itu tiada dalam senarai Guru. Betulkan emel di profil guru supaya sama dengan akaun yang digunakan.</p></details>
+    <details><summary>Guru nampak "Akaun belum dipautkan" di Tugas Saya?</summary><p>Emel akaun Google guru itu tiada dalam senarai Guru. Jika guru tersilap akaun (contohnya akaun peribadi), tekan <b>Tukar akaun Google</b> pada skrin itu, pilih akaun sekolah dan buka semula pautan sistem. Jika masih terbuka akaun yang sama, buka pautan dalam tetingkap Inkognito. Jika emel itu memang betul, betulkan emel di profil guru supaya sama dengan akaun yang digunakan.</p></details>
+    <details id="akses-pengetua"><summary>Bagaimana memberi akses kepada Pengetua atau PKP?</summary><p>Di Tetapan › Pengguna, tambah atau edit pengguna dan pilih peranan <b>PK / Pengetua / PKP</b>. Kemudian tanda bidang yang boleh diurus: <b>Semua bidang</b> untuk Pengetua, atau beberapa bidang (cth. Pentadbiran dan Kurikulum) untuk PKP. Mereka boleh melihat dan melantik ahli dalam JK bidang tersebut, tetapi tidak boleh membuka Tetapan. Untuk akses Tetapan, beri peranan ADMIN.</p></details>
     <details><summary>Saya dah pilih guru, tapi lantikan hilang selepas keluar dari skrin?</summary><p>Perubahan di Urus ahli belum disimpan sehingga anda menekan <b>Simpan</b> pada bar di bawah skrin.</p></details>
     <details><summary>Guru bersama ambil cuti bersalin. Apa jadi pada indeks orang lain?</summary><p>Guru Cuti tidak termasuk dalam kiraan median, jadi median boleh berubah sedikit dan indeks guru lain ikut berubah. Tugas guru tersebut masih bersamanya sehingga anda menukar lantikan. Sistem menandanya sebagai Tidak aktif sebagai peringatan.</p></details>
     <details id="jenis-sekolah"><summary>Sekolah rendah: guru kelas keluar "Tingkatan 1, 2…", bukan "Tahun"?</summary><p>Buka <b>Tetapan › Sekolah</b> dan pilih <b>Jenis Sekolah: Sekolah rendah (Tahun)</b>, kemudian Simpan. Kelas seperti "1 Bestari" atau "Tahun 1" akan dikumpul di bawah <em>Tahun 1</em> dalam senarai jawatankuasa dan muat turun DOCX. Pilihan lalai <b>Automatik</b> meneka jenis sekolah daripada kod sekolah: huruf kedua B, C atau D (contohnya SK, SJKC, SJKT) dianggap sekolah rendah. Ciri ini memerlukan sistem versi 24 atau lebih baharu; lihat <a href="#kemas-kini">Kemas kini ke versi baharu</a>.</p></details>
